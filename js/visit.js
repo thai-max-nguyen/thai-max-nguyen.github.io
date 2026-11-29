@@ -2,7 +2,8 @@
 // A private poller turns these into visits.csv rows and mails only the high-signal ones.
 // Each event is also published with delays (ntfy holds scheduled messages up to 3 days),
 // so a late poller still finds it. No cookies, no third-party tracker; IP is truncated.
-// Owner opt-out: open the site once with ?me=1 (undo with ?me=0).
+// Owner devices: open the site once with ?me=thai or ?me=nguyen (undo with ?me=0). Those visits are
+// still logged with the owner name, never mailed. Local previews and tests never send.
 (function () {
   try {
     // storage can be blocked (cookies off, private mode): fall back to memory, never drop the visit
@@ -19,10 +20,11 @@
     }
     var LS = store('localStorage'), SS = store('sessionStorage');
     var q = location.search;
-    var me = (q.match(/[?&]me=([01])/) || [])[1];
-    if (me === '1') { LS.set('tm_me', '1'); return; }
+    if (!/(\.vercel\.app|\.github\.io)$/.test(location.hostname)) return;
+    var me = ((q.match(/[?&]me=([\w-]{1,20})/) || [])[1] || '').toLowerCase();
     if (me === '0') LS.del('tm_me');
-    if (LS.get('tm_me') === '1') return;
+    else if (me) LS.set('tm_me', me === '1' ? 'owner' : me);
+    var own = LS.get('tm_me') || '';
     if (navigator.webdriver) return;
     if (/bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|embedly/i.test(navigator.userAgent)) return;
     if (SS.get('tm_sid')) return; // one visit per tab session; reloads are not new visits
@@ -44,7 +46,7 @@
     try { if (document.referrer) { var r = new URL(document.referrer); ref = r.host === location.host ? '' : r.host + r.pathname; } } catch (e) {}
     var ua = navigator.userAgent;
     var base = {
-      v: 2, vid: vid, sid: sid, tag: tag,
+      v: 2, vid: vid, sid: sid, tag: tag, own: own,
       page: location.pathname + location.hash,
       ref: ref.slice(0, 120),
       dev: (/Mobi|Android|iPhone|iPad/.test(ua) ? 'mobile' : 'desktop') + '/' +
