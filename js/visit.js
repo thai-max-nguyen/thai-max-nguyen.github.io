@@ -1,7 +1,7 @@
 // Visit log: every real visit goes to ntfy as a small JSON event (arrive, engaged, leave).
 // A private poller turns these into visits.csv rows and mails only the high-signal ones.
 // Each event is also published with delays (ntfy holds scheduled messages up to 3 days),
-// so a late poller still finds it. No cookies, no third-party tracker; IP is truncated.
+// so a late poller still finds it. No cookies. The geo lookup service sees the visitor IP; the IP itself is never published.
 // Owner devices: open the site once with ?me=thai or ?me=nguyen (undo with ?me=0). Those visits are
 // still logged with the owner name, never mailed. Local previews and tests never send.
 (function () {
@@ -111,7 +111,7 @@
     function arrive(v, beacon) {
       if (arrived) return;
       arrived = true;
-      try { if (v) { base.cc = String(v.cc || '?'); base.city = String(v.city || '').slice(0, 40); base.org = String(v.org || '').slice(0, 120); base.ip = mask(String(v.ip || '')); } } catch (e) {}
+      try { if (v) { base.cc = String(v.cc || '?'); base.city = String(v.city || '').slice(0, 40); base.org = String(v.org || '').slice(0, 120); } } catch (e) {}
       send('arrive', {}, beacon);
       if (engaged) send('engaged', stats()); // engaged before the lookup finished
     }
