@@ -61,6 +61,19 @@
       tz: (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })().slice(0, 40),
       cc: '?', city: '', org: '', ip: '', nh: '', office: office
     };
+    // Machine signals (no personal data): link scanners run in VMs with no GPU, tiny CPUs, no input.
+    try {
+      base.hw = (navigator.hardwareConcurrency || 0) + '/' + (navigator.deviceMemory || 0);
+      base.ow = (window.outerWidth || 0) + 'x' + (window.outerHeight || 0);
+      base.nl = (navigator.languages || []).length;
+      var cv = document.createElement('canvas'), gl = cv.getContext('webgl') || cv.getContext('experimental-webgl');
+      var ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+      base.gl = gl ? String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'webgl').slice(0, 60) : 'none';
+    } catch (e) {}
+    var inp = { m: 0, t: 0, k: 0 };
+    addEventListener('pointermove', function () { inp.m++; }, { passive: true });
+    addEventListener('touchstart', function () { inp.t++; }, { passive: true });
+    addEventListener('keydown', function () { inp.k++; });
 
     var t0 = Date.now(), maxScroll = 0, engaged = false, left = false, arrived = false, visMs = 0, visFrom = t0;
     var secT = {}, clicks = [];
@@ -165,7 +178,7 @@
       for (var id in secT) parts.push([id, secT[id]]);
       parts.sort(function (a, b) { return b[1] - a[1]; });
       return {
-        sec: Math.round(vis / 1000), scroll: maxScroll,
+        sec: Math.round(vis / 1000), scroll: maxScroll, inp: inp.m + '/' + inp.t + '/' + inp.k,
         secs: parts.slice(0, 12).map(function (p) { return p[0].slice(0, 30) + ':' + p[1]; }).join(','),
         clicks: clicks.join('|')
       };
