@@ -25,6 +25,8 @@
     if (me === '0') LS.del('tm_me');
     else if (me) LS.set('tm_me', me === '1' ? 'owner' : me);
     var own = LS.get('tm_me') || '';
+    // ?office=<name>.<key> while on the office network: the poller then treats that network as the owner's
+    var office = ((q.match(/[?&]office=([\w.-]{1,60})/) || [])[1] || '');
     if (navigator.webdriver) return;
     if (/bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|embedly/i.test(navigator.userAgent)) return;
     if (SS.get('tm_sid')) return; // one visit per tab session; reloads are not new visits
@@ -57,7 +59,7 @@
       ret: visits > 0 ? 1 : 0, n: visits + 1,
       t0: new Date().toISOString(),
       tz: (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })().slice(0, 40),
-      cc: '?', city: '', org: '', ip: ''
+      cc: '?', city: '', org: '', ip: '', nh: '', office: office
     };
 
     var t0 = Date.now(), maxScroll = 0, engaged = false, left = false, arrived = false, visMs = 0, visFrom = t0;
@@ -138,6 +140,17 @@
       });
     }
 
+    // Network id = short hash of the /24 (IPv6 /48). The IP itself never leaves the browser.
+    function netHash(ip) {
+      try {
+        var m = mask(ip);
+        if (!m || !window.crypto || !crypto.subtle || !window.TextEncoder) return Promise.resolve('');
+        return crypto.subtle.digest('SHA-256', new TextEncoder().encode('tm-net|' + m)).then(function (b) {
+          return Array.prototype.map.call(new Uint8Array(b).slice(0, 6), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+        }).catch(function () { return ''; });
+      } catch (e) { return Promise.resolve(''); }
+    }
+
     function arrive(v, beacon) {
       if (arrived) return;
       arrived = true;
@@ -168,7 +181,9 @@
     // Never drop a visit: lookup blocked, failed or slow -> log with country unknown.
     var fallback = setTimeout(function () { arrive(null); }, 8000);
     try {
-      lookup().then(function (v) { clearTimeout(fallback); arrive(v); }, function () { clearTimeout(fallback); arrive(null); });
+      lookup().then(function (v) {
+        return netHash(v && v.ip).then(function (h) { base.nh = h; clearTimeout(fallback); arrive(v); });
+      }).catch(function () { clearTimeout(fallback); arrive(null); });
     } catch (e) { clearTimeout(fallback); arrive(null); }
 
     addEventListener('scroll', function () {
