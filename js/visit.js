@@ -56,10 +56,40 @@
       scr: screen.width + 'x' + screen.height,
       ret: visits > 0 ? 1 : 0, n: visits + 1,
       t0: new Date().toISOString(),
+      tz: (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })().slice(0, 40),
       cc: '?', city: '', org: '', ip: ''
     };
 
     var t0 = Date.now(), maxScroll = 0, engaged = false, left = false, arrived = false, visMs = 0, visFrom = t0;
+    var secT = {}, clicks = [];
+
+    // Which section sits at the middle of the screen, counted once a second while the tab is visible.
+    setInterval(function () {
+      try {
+        if (document.visibilityState !== 'visible' || left) return;
+        var mid = innerHeight / 2, list = document.querySelectorAll('section[id]');
+        for (var i = 0; i < list.length; i++) {
+          var r = list[i].getBoundingClientRect();
+          if (r.top <= mid && r.bottom >= mid) { secT[list[i].id] = (secT[list[i].id] || 0) + 1; break; }
+        }
+      } catch (e) {}
+    }, 1000);
+
+    // What the visitor clicked: external site host, mail, pdf, in-page anchor, tab or button id.
+    document.addEventListener('click', function (e) {
+      try {
+        var el = e.target && e.target.closest && e.target.closest('a,button,[role=tab],[data-track]');
+        if (!el) return;
+        var h = el.getAttribute('href') || '', lab = el.getAttribute('data-track') || '';
+        if (!lab && /^mailto:/i.test(h)) lab = 'mail' + (/subject=/i.test(h) ? '-cv-request' : '');
+        else if (!lab && /\.pdf($|[?#])/i.test(h)) lab = 'pdf:' + h.split(/[?#]/)[0].split('/').pop();
+        else if (!lab && /^https?:/i.test(h)) { try { var u = new URL(h); lab = u.host === location.host ? u.pathname + u.hash : u.host.replace(/^www\./, ''); } catch (x) {} }
+        else if (!lab && h.charAt(0) === '#' && h.length > 1) lab = h;
+        if (!lab) lab = el.id || el.getAttribute('aria-label') || (el.textContent || '').trim().slice(0, 24);
+        lab = String(lab).replace(/[^\w.:\/#@-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+        if (lab && clicks[clicks.length - 1] !== lab && clicks.length < 25) clicks.push(lab);
+      } catch (x) {}
+    }, true);
 
     function send(ev, extra, beacon) {
       try {
@@ -118,7 +148,14 @@
 
     function stats() {
       var vis = visMs + (document.visibilityState === 'visible' ? Date.now() - visFrom : 0);
-      return { sec: Math.round(vis / 1000), scroll: maxScroll };
+      var parts = [];
+      for (var id in secT) parts.push([id, secT[id]]);
+      parts.sort(function (a, b) { return b[1] - a[1]; });
+      return {
+        sec: Math.round(vis / 1000), scroll: maxScroll,
+        secs: parts.slice(0, 12).map(function (p) { return p[0].slice(0, 30) + ':' + p[1]; }).join(','),
+        clicks: clicks.join('|')
+      };
     }
 
     function checkEngaged() {
