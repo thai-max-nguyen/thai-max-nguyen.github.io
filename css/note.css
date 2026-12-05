@@ -1,0 +1,17 @@
+/* Optional "leave a note" form in the contact section. Closed by default; uses the site tokens. */
+.note { margin-top: var(--s-6); max-width: 34rem; }
+.note > summary { display: inline-block; cursor: pointer; list-style: none; color: var(--ink-2); font-size: var(--text-sm); text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 4px; }
+.note > summary::-webkit-details-marker { display: none; }
+.note > summary:hover, .note[open] > summary { color: var(--ink); }
+.note > summary:focus-visible, .note input:focus-visible, .note textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.note__form { display: grid; gap: var(--s-4); margin-top: var(--s-5); padding-top: var(--s-5); border-top: 1px solid var(--rule); }
+.note__row { display: grid; gap: var(--s-4); }
+@media (min-width: 560px) { .note__row { grid-template-columns: 1fr 1fr; } }
+.note label { display: grid; gap: 6px; font-size: var(--text-sm); color: var(--ink-2); }
+.note input[type="text"], .note textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; color: var(--ink); background: var(--paper); border: 1px solid var(--rule-strong); border-radius: var(--r-sm); padding: 10px 12px; }
+.note textarea { min-height: 6.5rem; resize: vertical; }
+.note__check { display: flex !important; grid-template-columns: none; align-items: center; gap: 10px; }
+.note__check input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); flex: none; }
+.note__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.note__end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); }
+.note__status { font-size: var(--text-sm); color: var(--ink-2); min-height: 1.4em; }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-site="tm">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,12 +10,17 @@
   <meta property="og:url" content="https://thai-max-nguyen.github.io/" />
   <meta property="og:title" content="Thai Max Nguyen · Senior Product Manager, fintech" />
   <meta property="og:description" content="Payments, identity and lending products I launched, with their results." />
+  <meta property="og:image" content="https://nguyen-le-portfolio.vercel.app/api/v?og=tm" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%20%3Cpath%20d=%22M9%2047C9%2021%2018%204%2032%204S55%2021%2055%2047Z%22%20fill=%22%23E0322C%22%20stroke=%22%2316192a%22%20stroke-width=%223.5%22%20stroke-linejoin=%22round%22/%3E%20%3Cpath%20d=%22M32%206V44%22%20stroke=%22%23A81E19%22%20stroke-width=%223.5%22/%3E%20%3Cpath%20d=%22M22%2017h20v11c0%206-5%2010-10%2012c-5-2-10-6-10-12z%22%20fill=%22%23FFC21A%22%20stroke=%22%2316192a%22%20stroke-width=%223.2%22%20stroke-linejoin=%22round%22/%3E%20%3Cpath%20d=%22M2%2050C2%2045%209%2043%2032%2043S62%2045%2062%2050S55%2059%2032%2059S2%2055%202%2050Z%22%20fill=%22%23FFC21A%22%20stroke=%22%2316192a%22%20stroke-width=%223.5%22%20stroke-linejoin=%22round%22/%3E%20%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/tokens.css?v=as4" />
   <link rel="stylesheet" href="css/style.css?v=as4" />
+  <link rel="stylesheet" href="css/note.css?v=1" />
   <script>
     (function () {
       var h = document.documentElement;
@@ -299,6 +304,22 @@
           <a class="btn btn--ghost" href="https://www.linkedin.com/in/thai-max-nguyen-6957b2213" target="_blank" rel="noopener">LinkedIn&nbsp;↗</a>
             <a class="btn btn--ghost" href="https://github.com/thai-max-nguyen" target="_blank" rel="noopener">GitHub&nbsp;↗</a>
         </div>
+        <details class="note" id="note">
+          <summary>Or leave a note here</summary>
+          <form class="note__form" id="note-form" novalidate>
+            <div class="note__row">
+              <label>Name <input type="text" name="name" maxlength="80" autocomplete="name" /></label>
+              <label>Email or organisation <input type="text" name="contact" maxlength="120" autocomplete="email" /></label>
+            </div>
+            <label>Message <textarea name="note" maxlength="600" rows="4"></textarea></label>
+            <label class="note__check"><input type="checkbox" name="sub" /> Email me when new work is added</label>
+            <label class="note__hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+            <div class="note__end">
+              <button class="btn btn--ink btn--sm" type="submit">Send note</button>
+              <span class="note__status" id="note-status" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+        </details>
       </div>
     </section>
   </main>
@@ -324,6 +345,8 @@
   });
 })();
 </script>
-  <script src="js/visit.js?v=6" defer></script>
+  <script src="js/note.js?v=1" defer></script>
+  <script src="js/visit.js?v=7" defer></script>
+  <noscript><img src="https://nguyen-le-portfolio.vercel.app/api/v?ns=tm" alt="" width="1" height="1" style="position:absolute;left:-9999px" referrerpolicy="unsafe-url" /></noscript>
 </body>
 </html>
