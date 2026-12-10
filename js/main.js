@@ -216,12 +216,19 @@
       if (d) { var n = tabs[(i + d + tabs.length) % tabs.length]; show(n.getAttribute("aria-controls"), true); }
     });
   });
+  // a project link copied from the address bar carries 4 chars of the copier's device id (#p-vneid.ab12),
+  // so a link that resurfaces elsewhere shows whose copy it was. Plain #p-x links still work.
+  function mark(id) {
+    var v = ""; try { v = (localStorage.getItem("tm_vid") || "").slice(0, 4); } catch (e) {}
+    if (v && history.replaceState) setTimeout(function () { history.replaceState(null, "", "#" + id + "." + v); }, 0);
+  }
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#p-"]');
     if (!a) return;
-    show(a.getAttribute("href").slice(1));
+    var id = a.getAttribute("href").slice(1);
+    show(id); mark(id);
   });
-  if (/^#p-/.test(location.hash)) show(location.hash.slice(1));
+  if (/^#p-/.test(location.hash)) show(location.hash.slice(1).split(".")[0]);
 })();
 
 /* v8r: tap feedback. Flags pop with a small burst, the phone buzzes. Vibration where the device supports it. */
