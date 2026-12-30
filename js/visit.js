@@ -206,16 +206,18 @@
       } catch (x) {}
     }, true);
 
-    // Backup relay (Vercel) for networks that block ntfy.sh; it re-creates the delayed copies itself.
+    // Relay (Vercel) = main path since 31/12/2026: ntfy.sh answers 403 to any publish sent by a browser.
+    // The relay publishes server side and re-creates the delayed copies itself.
     var BACKUP = 'https://nguyen-le-portfolio.vercel.app/api/v?t=' + (TOPIC.indexOf('/np-') > -1 ? 'np' : 'tm');
 
-    function backup(o, title, beacon) {
+    function relay(o, title, beacon, fail) {
       try {
         o.dl = 0;
         var url = BACKUP + '&title=' + encodeURIComponent(title), body = JSON.stringify(o);
+        // a closing tab never sees the reply, so hand the event to the browser's own queue
         if (beacon && navigator.sendBeacon && navigator.sendBeacon(url, body)) return;
-        if (window.fetch) fetch(url, { method: 'POST', body: body, keepalive: true }).catch(function () {});
-      } catch (e) {}
+        fetch(url, { method: 'POST', body: body, keepalive: true }).then(function (r) { if (!r.ok) fail(); }, fail);
+      } catch (e) { fail(); }
     }
 
     // ntfy turns a body over 4096 bytes into an attachment (the poller would lose it): trim the long fields first.
@@ -237,17 +239,16 @@
         fit(o);
         var title = 'Portfolio ' + ev + (tag ? ' ' + tag.toUpperCase() : '') + ' ' + (o.cc || '?');
         // arrive + engaged: 5 copies. leave: 1. more (later updates of the same visit): now + 11 h.
-        var copies = ev === 'leave' ? 1 : ev === 'more' ? 2 : DELAYS.length, fellBack = false;
-        var fail = function () { if (!fellBack) { fellBack = true; backup(JSON.parse(JSON.stringify(o)), title, beacon); } };
-        if (!window.fetch) { fail(); return; }
-        for (var i = 0; i < copies; i++) {
-          o.dl = DELAYS[i]; // hours this copy is held back; lets the poller recover the real time
-          var url = TOPIC + '?title=' + encodeURIComponent(title) + (DELAYS[i] ? '&delay=' + DELAYS[i] + 'h' : '');
-          // fetch (not beacon) so a blocked network shows up as an error and the backup path is used
-          var pr = fetch(url, { method: 'POST', body: JSON.stringify(o), keepalive: true });
-          if (i === 0) pr.then(function (r) { if (!r.ok) fail(); }, fail); else pr.catch(function () {});
-        }
-      } catch (e) { try { fail(); } catch (x) {} }
+        var copies = ev === 'leave' ? 1 : ev === 'more' ? 2 : DELAYS.length;
+        relay(JSON.parse(JSON.stringify(o)), title, beacon, function () { // relay down: try ntfy directly
+          if (!window.fetch) return;
+          for (var i = 0; i < copies; i++) {
+            o.dl = DELAYS[i]; // hours this copy is held back; lets the poller recover the real time
+            fetch(TOPIC + '?title=' + encodeURIComponent(title) + (DELAYS[i] ? '&delay=' + DELAYS[i] + 'h' : ''),
+              { method: 'POST', body: JSON.stringify(o), keepalive: true }).catch(function () {});
+          }
+        });
+      } catch (e) {}
     }
 
     function mask(ip) {
